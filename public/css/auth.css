@@ -61,7 +61,7 @@ body.auth-page {
     background:
         linear-gradient(180deg, rgba(4, 13, 8, 0.3) 0%, rgba(4, 13, 8, 0.42) 38%, rgba(4, 13, 8, 0.88) 62%, rgba(4, 13, 8, 0.97) 100%),
         linear-gradient(135deg, rgba(5, 150, 105, 0.38), rgba(4, 13, 8, 0.1)),
-        url('/assets/images/plantas.jpeg') 55% 12% / cover no-repeat;
+        url('/assets/images/plantando.jpg') 55% 12% / cover no-repeat;
     background-color: var(--bg-surface);
 }
 .auth-visual-top {
