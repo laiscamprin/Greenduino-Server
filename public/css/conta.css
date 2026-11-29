@@ -1,0 +1,30 @@
+.menu-conta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-inline-start: auto;
+}
+.menu-conta form { margin: 0; }
+.menu-conta a, .menu-conta button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: .9rem;
+}
+.menu-conta button:hover, .menu-conta a:hover { text-decoration: underline; }
+.perfil {
+    width: min(100%, 34rem);
+    margin: auto;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    background: #101e15;
+    border-radius: 1rem;
+}
+.perfil h1, .perfil details { margin-block: 1.25rem; }
+.perfil summary { cursor: pointer; padding-block: .75rem; }
+.perfil .auth-form { margin-block: 1rem; }

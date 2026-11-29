@@ -1,4 +1,5 @@
 const connectionFactory = require('../config/connectionFactory');
+const { enviarBoasVindas } = require('../services/emailService');
 const bcrypt = require('bcryptjs');
 const { check, validationResult } = require('express-validator');
 const usuariosBanco = require('../config/usuariosBanco')();
@@ -22,7 +23,6 @@ module.exports = {
         }),
 
         async function(req, res, next) {
-            console.log("DADOS RECEBIDOS DO FORMULÁRIO:", req.body);
             var usuario = req.body;
             var erros = validationResult(req);
 
@@ -53,6 +53,9 @@ module.exports = {
 
                 usuariosBanco.salva(usuario, connection, function(err, results) {
                     if (err) return next(err);
+                    enviarBoasVindas(usuario.email, usuario.nome_usuario).catch(function(erro) {
+                        console.error('Falha no e-mail de boas-vindas:', erro.code || 'envio indisponível');
+                    });
                     res.redirect('/usuario/login');
                 });
             });
@@ -142,7 +145,7 @@ module.exports = {
     },
 
     editarPerfil: [
-        check('senha').notEmpty().withMessage('A senha atual é necessária para confirmar as alterações').trim(),
+        check('senha').notEmpty().withMessage('A senha atual é necessária para confirmar as alterações'),
         check('nome').notEmpty().withMessage('O nome é obrigatório!').trim(),
 
         function(req, res, next) {
@@ -195,7 +198,7 @@ module.exports = {
                     }
 
                     req.session.usuario.nome = nome;
-                    res.redirect('/perfil');
+                    res.redirect('/usuario/perfil');
                 });
             });
         }
@@ -215,7 +218,7 @@ module.exports = {
     },
 
     alterarSenha: [
-        check('senha').notEmpty().withMessage('A senha atual é obrigatória').trim(),
+        check('senha').notEmpty().withMessage('A senha atual é obrigatória'),
         check('senhaNova').isLength({ min: 6 }).withMessage('A nova senha deve ter no mínimo 6 caracteres!'),
         check('confirmarSenha').custom((value, { req }) => {
             if (value !== req.body.senhaNova) {
@@ -267,23 +270,22 @@ module.exports = {
                     });
                 }
 
-                const salt = bcrypt.genSaltSync(10);
-                const senhaHash = bcrypt.hashSync(senhaNova, salt);
-
-                const dados = { senhaNova: senhaHash, id: id };
+                const dados = { senhaNova, id };
                 usuariosBanco.alterarSenha(dados, connection, function(err, results) {
                     if (err) {
                         return res.status(500).send("Erro ao atualizar senha no banco: " + err);
                     }
 
-                    res.redirect('/perfil');
+                    res.redirect('/usuario/perfil');
                 });
             });
         }
     ],
 
-    logout: function(req, res) {
+    logout: function(req, res, next) {
         req.session.destroy(function(err) {
+            if (err) return next(err);
+            res.clearCookie('connect.sid');
             res.redirect('/usuario/login');
         });
     }

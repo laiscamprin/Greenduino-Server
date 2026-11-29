@@ -7,7 +7,7 @@ module.exports = function() {
     };
 
     this.verificarSenha = function(id, connection, callback) {
-        connection.query('SELECT senha FROM usuarios WHERE id = ?', [id], callback);
+        connection.query('SELECT senha FROM usuarios WHERE id_usuario = ?', [id], callback);
     };
 
     this.salva = function(usuario, connection, callback) {
@@ -22,11 +22,11 @@ module.exports = function() {
     this.alterarSenha = function(dados, connection, callback){
         var salt = bcrypt.genSaltSync(10);
         dados.senhaNova = bcrypt.hashSync(dados.senhaNova, salt);
-        connection.query('UPDATE usuarios SET senha = ? WHERE id = ?', [dados.senhaNova, dados.id], callback )
+        connection.query('UPDATE usuarios SET senha = ? WHERE id_usuario = ?', [dados.senhaNova, dados.id], callback )
     };
 
     this.alterarNome = function(usuario, connection, callback){
-        connection.query('UPDATE usuarios SET nome = ? WHERE id = ?', [usuario.nome, usuario.id], callback )
+        connection.query('UPDATE usuarios SET nome_usuario = ? WHERE id_usuario = ?', [usuario.nome, usuario.id], callback )
     };
 
     

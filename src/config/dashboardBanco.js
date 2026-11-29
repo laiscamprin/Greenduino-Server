@@ -26,10 +26,11 @@ module.exports = function() {
                     DATE_FORMAT(data_hora, '%H:%i') AS periodo,
                     temperatura_ar,
                     umidade_ar,
-                    umidade_solo
+                    umidade_solo,
+                    bomba_acionada
                 FROM dados
                 WHERE id_estufa = ? AND data_hora >= CURDATE()
-                ORDER BY data_hora ASC
+                ORDER BY data_hora ASC, id_log ASC
             `, [idEstufa], callback);
             break;
 
@@ -39,7 +40,8 @@ module.exports = function() {
                     DATE_FORMAT(data_hora, '%d/%m %H:00') AS periodo,
                     ROUND(AVG(temperatura_ar), 2) AS temperatura_ar,
                     ROUND(AVG(umidade_ar), 2) AS umidade_ar,
-                    ROUND(AVG(umidade_solo), 2) AS umidade_solo
+                    ROUND(AVG(umidade_solo), 2) AS umidade_solo,
+                    ROUND(AVG(bomba_acionada) * 100, 1) AS bomba_acionada
                 FROM dados
                 WHERE id_estufa = ? AND data_hora >= DATE_SUB(NOW(), INTERVAL 7 DAY)
                 GROUP BY DATE_FORMAT(data_hora, '%Y-%m-%d %H:00'), DATE_FORMAT(data_hora, '%d/%m %H:00')
@@ -53,7 +55,8 @@ module.exports = function() {
                     DATE_FORMAT(data_hora, '%d/%m') AS periodo,
                     ROUND(AVG(temperatura_ar), 2) AS temperatura_ar,
                     ROUND(AVG(umidade_ar), 2) AS umidade_ar,
-                    ROUND(AVG(umidade_solo), 2) AS umidade_solo
+                    ROUND(AVG(umidade_solo), 2) AS umidade_solo,
+                    ROUND(AVG(bomba_acionada) * 100, 1) AS bomba_acionada
                 FROM dados
                 WHERE id_estufa = ? AND data_hora >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
                 GROUP BY DATE_FORMAT(data_hora, '%Y-%m-%d'), DATE_FORMAT(data_hora, '%d/%m')
@@ -67,7 +70,8 @@ module.exports = function() {
                     DATE_FORMAT(data_hora, '%d/%m/%Y') AS periodo,
                     ROUND(AVG(temperatura_ar), 2) AS temperatura_ar,
                     ROUND(AVG(umidade_ar), 2) AS umidade_ar,
-                    ROUND(AVG(umidade_solo), 2) AS umidade_solo
+                    ROUND(AVG(umidade_solo), 2) AS umidade_solo,
+                    ROUND(AVG(bomba_acionada) * 100, 1) AS bomba_acionada
                 FROM dados
                 WHERE id_estufa = ?
                 GROUP BY DATE_FORMAT(data_hora, '%Y-%m-%d'), DATE_FORMAT(data_hora, '%d/%m/%Y')
@@ -83,7 +87,8 @@ module.exports = function() {
                 DATE_FORMAT(data_hora, '%d/%m/%Y %H:%i') AS periodo,
                 temperatura_ar,
                 umidade_ar,
-                umidade_solo
+                umidade_solo,
+                bomba_acionada
             FROM dados
             WHERE id_estufa = ? AND data_hora BETWEEN ? AND ?
             ORDER BY data_hora ASC
