@@ -207,11 +207,16 @@ document.addEventListener('componentsLoaded', function () {
         }).join('');
     }
 
+    let consultaHistorico = 0;
     async function renderizarHistorico() {
         const planta = obterPlanta();
         if (!planta) return;
         const parametros = obterParametros(obterEspecie(planta));
-        const metrica = parametros[parametro];
+        const consulta = ++consultaHistorico;
+        const bomba = parametro === 'bomba_acionada';
+        const metrica = bomba ? { nome: 'Uso da bomba', unidade: '%', escala: 100 } : parametros[parametro];
+        document.getElementById('indicador-historico').value = parametro;
+        document.querySelector('.range-legend').hidden = bomba;
         const periodo = document.getElementById('periodo').value;
         const visualizacao = document.getElementById('visualizacao').value;
         const descricaoPeriodo = { hoje: 'Hoje', semana: 'Últimos 7 dias', mes: 'Últimos 30 dias' }[periodo] || periodo;
@@ -219,27 +224,42 @@ document.addEventListener('componentsLoaded', function () {
         escrever('titulo-historico', `Histórico de ${metrica.nome.toLowerCase()}`);
         escrever('legenda-metrica', `${metrica.nome} (${metrica.unidade})`);
 
+        const estadoPorLeitura = bomba && periodo === 'hoje';
+        if (bomba) {
+            escrever('legenda-metrica', estadoPorLeitura ? 'Estado da bomba' : 'Leituras com a bomba ligada (%)');
+        }
+
         let dados;
         try {
             dados = await api(`/dashboard/${planta.id_estufa}/dados?periodo=${periodo}&parametro=${parametro}`);
         } catch (erro) {
+            if (consulta !== consultaHistorico) return;
             document.getElementById('grafico').innerHTML = '<p class="chart-summary">Não foi possível carregar o histórico agora.</p>';
             escrever('resumo-historico', erro.message);
             return;
         }
 
+        if (consulta !== consultaHistorico) return;
         if (!dados || dados.length === 0) {
             document.getElementById('grafico').innerHTML = '<p class="chart-summary">Ainda não há leituras registradas para este período.</p>';
             escrever('resumo-historico', 'Assim que o Arduino enviar dados, o histórico aparece aqui.');
             return;
         }
 
-        const valores = dados.map(function (item) { return item[parametro]; });
-        const formatar = function (valor) { return valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
+        const valores = dados.map(function (item) { return Number(item[parametro]); });
+        const formatar = function (valor) { return Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
         const media = valores.reduce(function (total, valor) { return total + valor; }, 0) / valores.length;
-        const resumo = `${descricaoPeriodo} · Média: ${formatar(media)} ${metrica.unidade}. Menor leitura: ${formatar(Math.min(...valores))} ${metrica.unidade}; maior: ${formatar(Math.max(...valores))} ${metrica.unidade}. Faixa de referência: ${metrica.minimo}–${metrica.maximo} ${metrica.unidade}.`;
+        const textoValor = function (valor) {
+            if (estadoPorLeitura) return Number(valor) === 1 ? 'Ligada' : 'Desligada';
+            return `${formatar(valor)} ${metrica.unidade}`;
+        };
+        const intervalo = periodo === 'semana' ? 'hora' : 'dia';
+        const resumoBomba = estadoPorLeitura
+            ? `Bomba ligada em ${valores.filter(valor => valor === 1).length} de ${dados.length} leituras.`
+            : `Percentual das leituras em que a bomba estava ligada em cada ${intervalo}.`;
+        const resumo = bomba ? resumoBomba : `${descricaoPeriodo} · Média: ${formatar(media)} ${metrica.unidade}. Menor leitura: ${formatar(Math.min(...valores))} ${metrica.unidade}; maior: ${formatar(Math.max(...valores))} ${metrica.unidade}. Faixa de referência: ${metrica.minimo}–${metrica.maximo} ${metrica.unidade}.`;
         escrever('resumo-historico', resumo);
-        const tabela = `<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de leituras"><table><caption>Leituras · ${descricaoPeriodo}</caption><thead><tr><th scope="col">${periodo === 'hoje' ? 'Horário' : 'Data'}</th><th scope="col">${metrica.nome}</th><th scope="col">Referência</th></tr></thead><tbody>${dados.map(function (item) { return `<tr><th scope="row">${item.periodo}</th><td>${formatar(item[parametro])} ${metrica.unidade}</td><td>${obterEstado(item[parametro], metrica).texto}</td></tr>`; }).join('')}</tbody></table></div>`;
+        const tabela = `<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de leituras"><table><caption>Leituras · ${descricaoPeriodo}</caption><thead><tr><th scope="col">${periodo === 'hoje' ? 'Horário' : 'Data'}</th><th scope="col">${metrica.nome}</th>${bomba ? '' : '<th scope="col">Referência</th>'}</tr></thead><tbody>${dados.map(function (item) { return `<tr><th scope="row">${item.periodo}</th><td>${textoValor(item[parametro])}</td>${bomba ? '' : `<td>${obterEstado(item[parametro], metrica).texto}</td>`}</tr>`; }).join('')}</tbody></table></div>`;
         if (visualizacao === 'tabela') {
             document.getElementById('grafico').innerHTML = tabela;
             return;
@@ -250,21 +270,26 @@ document.addEventListener('componentsLoaded', function () {
         const direita = largura - 12;
         const topo = 15;
         const base = 184;
-        const y = function (valor) { return base - valor / metrica.escala * (base - topo); };
+        const escala = estadoPorLeitura ? 1 : metrica.escala;
+        const y = function (valor) { return base - valor / escala * (base - topo); };
         const passo = (direita - esquerda) / dados.length;
         const pontos = dados.map(function (item, indice) { return { x: esquerda + passo * (indice + .5), y: y(item[parametro]), valor: item[parametro], periodo: item.periodo }; });
-        const grade = [0, .25, .5, .75, 1].map(function (fracao) {
-            const posicao = y(fracao * metrica.escala);
-            return `<line x1="${esquerda}" y1="${posicao}" x2="${direita}" y2="${posicao}" stroke="#284232" stroke-dasharray="3 5"/><text x="30" y="${posicao + 4}" text-anchor="end">${metrica.escala * fracao}</text>`;
+        const divisoes = estadoPorLeitura ? [0, 1] : [0, .25, .5, .75, 1];
+        const grade = divisoes.map(function (fracao) {
+            const posicao = y(fracao * escala);
+            return `<line x1="${esquerda}" y1="${posicao}" x2="${direita}" y2="${posicao}" stroke="#284232" stroke-dasharray="3 5"/><text x="30" y="${posicao + 4}" text-anchor="end">${estadoPorLeitura ? (fracao ? 'Lig.' : 'Desl.') : escala * fracao}</text>`;
         }).join('');
-        const faixa = `<rect x="${esquerda}" y="${y(metrica.maximo)}" width="${direita - esquerda}" height="${y(metrica.minimo) - y(metrica.maximo)}" fill="#285037" opacity=".35"/><line x1="${esquerda}" x2="${direita}" y1="${y(metrica.minimo)}" y2="${y(metrica.minimo)}" stroke="#507a5f" stroke-dasharray="4 5"/>`;
-        const caminho = pontos.map(function (ponto, indice) { return `${indice ? 'L' : 'M'}${ponto.x},${ponto.y}`; }).join(' ');
+        const faixa = bomba ? '' : `<rect x="${esquerda}" y="${y(metrica.maximo)}" width="${direita - esquerda}" height="${y(metrica.minimo) - y(metrica.maximo)}" fill="#285037" opacity=".35"/><line x1="${esquerda}" x2="${direita}" y1="${y(metrica.minimo)}" y2="${y(metrica.minimo)}" stroke="#507a5f" stroke-dasharray="4 5"/>`;
+        const caminho = pontos.map(function (ponto, indice) {
+            if (indice && estadoPorLeitura) return `H${ponto.x} V${ponto.y}`;
+            return `${indice ? 'L' : 'M'}${ponto.x},${ponto.y}`;
+        }).join(' ');
         const desenho = visualizacao === 'barras'
-            ? pontos.map(function (ponto) { return `<rect x="${ponto.x - passo * .23}" y="${ponto.y}" width="${passo * .46}" height="${base - ponto.y}" rx="4" fill="#58c594"><title>${ponto.periodo}: ${formatar(ponto.valor)} ${metrica.unidade}</title></rect>`; }).join('')
-            : `<defs><linearGradient id="preenchimento-grafico" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#39bd82" stop-opacity=".25"/><stop offset="1" stop-color="#39bd82" stop-opacity="0"/></linearGradient></defs><path d="${caminho} L${pontos[pontos.length - 1].x},${base} L${pontos[0].x},${base}Z" fill="url(#preenchimento-grafico)"/><path d="${caminho}" fill="none" stroke="#68d6a4" stroke-width="2.5" stroke-linejoin="round"/>${pontos.map(function (ponto) { return `<circle cx="${ponto.x}" cy="${ponto.y}" r="4" fill="#b5efd0" stroke="#0e271b" stroke-width="2"><title>${ponto.periodo}: ${formatar(ponto.valor)} ${metrica.unidade}</title></circle>`; }).join('')}`;
+            ? pontos.map(function (ponto) { return `<rect x="${ponto.x - passo * .23}" y="${ponto.y}" width="${passo * .46}" height="${base - ponto.y}" rx="4" fill="#58c594"><title>${ponto.periodo}: ${textoValor(ponto.valor)}</title></rect>`; }).join('')
+            : `<defs><linearGradient id="preenchimento-grafico" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#39bd82" stop-opacity=".25"/><stop offset="1" stop-color="#39bd82" stop-opacity="0"/></linearGradient></defs><path d="${caminho} L${pontos[pontos.length - 1].x},${base} L${pontos[0].x},${base}Z" fill="url(#preenchimento-grafico)"/><path d="${caminho}" fill="none" stroke="#68d6a4" stroke-width="2.5" stroke-linejoin="round"/>${pontos.map(function (ponto) { return `<circle cx="${ponto.x}" cy="${ponto.y}" r="4" fill="#b5efd0" stroke="#0e271b" stroke-width="2"><title>${ponto.periodo}: ${textoValor(ponto.valor)}</title></circle>`; }).join('')}`;
         const totalRotulos = Math.min(pontos.length, Math.max(3, Math.floor(largura / 80)));
         const indicesRotulos = new Set(Array.from({ length: totalRotulos }, function (_, indice) {
-            return Math.round(indice * (pontos.length - 1) / (totalRotulos - 1));
+            return Math.round(indice * (pontos.length - 1) / Math.max(1, totalRotulos - 1));
         }));
         const rotulos = pontos.map(function (ponto, indice) { return indicesRotulos.has(indice) ? `<text x="${ponto.x}" y="211" text-anchor="middle">${ponto.periodo}</text>` : ''; }).join('');
         document.getElementById('grafico').innerHTML = `<svg viewBox="0 0 ${largura} ${altura}" role="img" aria-labelledby="titulo-grafico descricao-grafico"><title id="titulo-grafico">${metrica.nome}: leituras em ${visualizacao === 'linha' ? 'linhas' : 'barras'}</title><desc id="descricao-grafico">${resumo} Selecione Tabela no formato do histórico para acessar todas as leituras.</desc>${faixa}${grade}${desenho}${rotulos}</svg>`;
@@ -523,6 +548,11 @@ document.addEventListener('componentsLoaded', function () {
         await selecionarPlanta(Number(evento.target.value));
         const planta = obterPlanta();
         if (planta) mostrarMensagem(`Agora acompanhando ${planta.nome_estufa}.`);
+    });
+    document.getElementById('indicador-historico').addEventListener('change', function (evento) {
+        parametro = evento.target.value;
+        renderizarIndicadores();
+        renderizarHistorico();
     });
     document.getElementById('periodo').addEventListener('change', renderizarHistorico);
     document.getElementById('visualizacao').addEventListener('change', renderizarHistorico);

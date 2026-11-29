@@ -17,6 +17,7 @@ router.get('/perfil', sessao, usuariosController.renderPerfil);
 router.get('/editarPerfil',sessao, usuariosController.renderPerfil);
 router.post('/editarPerfil',sessao, usuariosController.editarPerfil);
 
+router.post('/logout', sessao, usuariosController.logout);
 router.get('/logout', usuariosController.logout);
 
 module.exports = router;

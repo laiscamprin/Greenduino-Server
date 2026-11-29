@@ -11,6 +11,11 @@ module.exports = {
             return response.status(400).json({ erro: 'Dados incompletos. Verifique o token_estufa e os sensores.' });
         }
 
+        const ligada = [true, 1, '1', 'true'].includes(bomba_acionada);
+        if (!ligada && ![false, 0, '0', 'false', undefined].includes(bomba_acionada)) {
+            return response.status(400).json({ erro: 'Estado da bomba inválido.' });
+        }
+
         const connection = connectionFactory();
 
         greenduinoBanco.idEstufa(token_estufa, connection, function(err, results) {
@@ -29,7 +34,7 @@ module.exports = {
                 temperatura_ar: temperatura_ar,
                 umidade_ar: umidade_ar,
                 umidade_solo: umidade_solo,
-                bomba_acionada: bomba_acionada ? 1 : 0,
+                bomba_acionada: ligada ? 1 : 0,
             };
 
             greenduinoBanco.insertTelemetria(dadosInsert, connection, function(err) {

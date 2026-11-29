@@ -133,6 +133,11 @@ td {
 
     .history-controls {
         width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .history-controls #indicador-historico {
+        flex-basis: 100%;
     }
 
     .history-controls select {
