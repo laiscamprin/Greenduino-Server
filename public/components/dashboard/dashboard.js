@@ -187,12 +187,19 @@ document.addEventListener('componentsLoaded', function () {
         if (moverFoco) document.getElementById('conteudo').focus();
     }
 
+    function estadoDaBomba(dados) {
+        const valor = dados?.bomba_acionada;
+        if (valor === 1 || valor === '1' || valor === true) return 'Ligada';
+        if (valor === 0 || valor === '0' || valor === false) return 'Desligada';
+        return 'Sem leitura';
+    }
+
     function renderizarIndicadores() {
         const planta = obterPlanta();
         if (!planta) return;
         const parametros = obterParametros(obterEspecie(planta));
         const dados = planta.dadosAtuais;
-        document.getElementById('indicadores').innerHTML = Object.entries(parametros).map(function ([chave, metrica]) {
+        const cartoes = Object.entries(parametros).map(function ([chave, metrica]) {
             const valor = dados ? dados[chave] : null;
             const estado = obterEstado(valor, metrica);
             const textoValor = estado.semDado ? '—' : `${valor}<small> ${metrica.unidade}</small>`;
@@ -204,7 +211,16 @@ document.addEventListener('componentsLoaded', function () {
                 <span class="metric-track" aria-hidden="true"><span style="width:${larguraBarra}%"></span></span>
                 <span class="metric-hint">${metrica.descricao}</span>
             </button>`;
-        }).join('');
+        });
+        const estadoBomba = estadoDaBomba(dados);
+        cartoes.push(`<button type="button" class="metric-card" data-parametro="bomba_acionada" aria-pressed="${parametro === 'bomba_acionada'}" aria-controls="grafico" aria-label="Uso da bomba: ${estadoBomba}. Ver histórico.">
+            <span class="metric-top">Uso da bomba${icone('drop')}</span>
+            <span class="metric-value">${estadoBomba}</span>
+            <span class="metric-status">${icone('info')}${estadoBomba === 'Sem leitura' ? 'Aguardando a unidade' : 'Na última leitura'}</span>
+            <span class="metric-track" aria-hidden="true"><span style="width:${estadoBomba === 'Ligada' ? 100 : 0}%"></span></span>
+            <span class="metric-hint">O estado da bomba de irrigação</span>
+        </button>`);
+        document.getElementById('indicadores').innerHTML = cartoes.join('');
     }
 
     let consultaHistorico = 0;
@@ -332,8 +348,9 @@ document.addEventListener('componentsLoaded', function () {
                 return `${metrica.nome}: ${dados[chave]} ${metrica.unidade}, ${dados[chave] < metrica.minimo ? 'abaixo' : 'acima'} da referência.`;
             }).join(' ') : 'As três leituras estão na faixa de referência desta espécie.');
         }
-        escrever('estado-bomba', dados && dados.bomba_acionada ? 'Irrigação em andamento' : 'Irrigação em espera');
-        escrever('descricao-bomba', dados && dados.bomba_acionada ? 'Bomba ligada agora.' : 'Bomba desligada no momento.');
+        const estadoBomba = estadoDaBomba(dados);
+        escrever('estado-bomba', 'Irrigação');
+        escrever('descricao-bomba', estadoBomba === 'Sem leitura' ? 'Aguardando leitura da bomba.' : `Bomba ${estadoBomba.toLowerCase()} na última leitura.`);
         escrever('nome-especie', especie.nome_especie || 'Espécie não encontrada');
         escrever('nome-cientifico', especie.nome_cientifico || '');
         renderizarIndicadores();
