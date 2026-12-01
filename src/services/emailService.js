@@ -9,7 +9,7 @@ async function enviarBoasVindas(email, nome) {
         return;
     }
     const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
+        host: 'contato.greenduino@gmail.com',
         port: 587,
         secure: false,
         requireTLS: true,
