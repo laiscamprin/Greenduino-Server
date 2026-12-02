@@ -386,7 +386,7 @@ document.addEventListener('componentsLoaded', function () {
         blocoTamanhoVaso.hidden = ehHorta;
         blocoAreaHorta.hidden = !ehHorta;
         campoTamanhoVaso.required = !ehHorta;
-        campoAreaHorta.required = ehHorta;
+        if (campoAreaHorta) campoAreaHorta.required = ehHorta;
     }
 
     function abrirFormulario(id) {
@@ -403,14 +403,14 @@ document.addEventListener('componentsLoaded', function () {
             campoNome.value = planta.nome_estufa;
             campoEspecie.value = String(planta.id_especie);
             campoDispositivo.value = planta.token_estufa;
-            campoModoCultivo.value = planta.modo_cultivo || 'VASO';
-            campoTamanhoVaso.value = planta.tamanho_vaso || 'M';
-            campoAreaHorta.value = planta.area_m2 != null ? planta.area_m2 : '';
-            campoVazaoBomba.value = planta.vazao_bomba_ml_s != null ? planta.vazao_bomba_ml_s : '';
+            if (campoModoCultivo) campoModoCultivo.value = planta.modo_cultivo || 'VASO';
+            if (campoTamanhoVaso) campoTamanhoVaso.value = planta.tamanho_vaso || 'M';
+            if (campoAreaHorta) campoAreaHorta.value = planta.area_m2 != null ? planta.area_m2 : '';
+            if (campoVazaoBomba) campoVazaoBomba.value = planta.vazao_bomba_ml_s != null ? planta.vazao_bomba_ml_s : '';
         } else {
-            campoModoCultivo.value = 'VASO';
-            campoTamanhoVaso.value = 'M';
-            campoAreaHorta.value = '';
+            if (campoModoCultivo) campoModoCultivo.value = 'VASO';
+            if (campoTamanhoVaso) campoTamanhoVaso.value = 'M';
+            if (campoAreaHorta) campoAreaHorta.value = '';
         }
         alternarModoCultivo();
         abrirModal(modalPlanta);
@@ -611,6 +611,18 @@ document.addEventListener('componentsLoaded', function () {
             }
         }).observe(document.getElementById('grafico'));
     }
+
+    setInterval(async function () {
+    if (!idEstufa) return;
+    try {
+        const atual = await api(`/dashboard/${idEstufa}/atual`);
+        const planta = plantas.find(function (item) { return item.id_estufa === idEstufa; });
+        if (planta) planta.dadosAtuais = atual;
+        renderizarCultivo();
+    } catch (erro) {
+       
+    }
+    }, 30000);
 
     iniciar();
 });
