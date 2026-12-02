@@ -406,7 +406,6 @@ document.addEventListener('componentsLoaded', function () {
             if (campoModoCultivo) campoModoCultivo.value = planta.modo_cultivo || 'VASO';
             if (campoTamanhoVaso) campoTamanhoVaso.value = planta.tamanho_vaso || 'M';
             if (campoAreaHorta) campoAreaHorta.value = planta.area_m2 != null ? planta.area_m2 : '';
-            if (campoVazaoBomba) campoVazaoBomba.value = planta.vazao_bomba_ml_s != null ? planta.vazao_bomba_ml_s : '';
         } else {
             if (campoModoCultivo) campoModoCultivo.value = 'VASO';
             if (campoTamanhoVaso) campoTamanhoVaso.value = 'M';
@@ -485,7 +484,6 @@ document.addEventListener('componentsLoaded', function () {
             modo_cultivo: campoModoCultivo.value,
             tamanho_vaso: campoTamanhoVaso.value,
             area_m2: ehHorta ? Number(campoAreaHorta.value) : null,
-            vazao_bomba_ml_s: campoVazaoBomba.value ? Number(campoVazaoBomba.value) : null
         };
 
         botaoSalvar.disabled = true;
