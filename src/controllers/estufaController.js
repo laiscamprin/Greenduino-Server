@@ -7,7 +7,7 @@ module.exports = {
     listarEstufas: function(req, res) {
         const { id_usuario } = req.params;
 
-        // Só deixa o usuário listar as próprias estufas.
+
         if (!req.session.usuario || Number(id_usuario) !== req.session.usuario.id) {
             return res.status(403).json({ erro: 'Você só pode listar suas próprias estufas.' });
         }

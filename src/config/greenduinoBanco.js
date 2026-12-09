@@ -52,7 +52,7 @@ module.exports = function() {
         connection.query(sql, [id_estufa, parseInt(valor)], callback);
     };
 
-        // Métodos de Espécies em greenduinoBanco.js
+        
     this.cadastrarEspecie = function(especie, connection, callback) {
         connection.query('INSERT INTO especies SET ?', especie, callback);
     };

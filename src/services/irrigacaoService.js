@@ -20,8 +20,6 @@ function litrosDaHorta(areaM2) {
 }
 
 /**
- * volume_agua_mL = volume_vaso_L * FATOR_CAPACIDADE_SUBSTRATO * (deficit_% / 100) * 1000
- * tempo_ms       = (volume_agua_mL / vazao_mL_por_s) * 1000
  *
  * @param {Object} params
  * @param {number} params.umidade_minima   

@@ -59,10 +59,6 @@
         <div id="mensagem" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
         <noscript><p class="noscript">Ative o JavaScript para explorar o dashboard e cadastrar plantas.</p></noscript>
         <script>
-            // Dados vindos da sessão/banco no momento em que a página foi
-            // renderizada - o dashboard.js usa isso pra saber de quem são
-            // os dados e pra não precisar buscar de novo a leitura da
-            // estufa que já abriu a tela carregada.
             window.GREENDUINO = <%- JSON.stringify({
                 idUsuario: usuario.id,
                 idEstufaInicial: estufa ? estufa.id_estufa : null,
