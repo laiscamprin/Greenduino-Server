@@ -1,6 +1,6 @@
 module.exports = function() {
 
-    // Card de valor atual da planta
+   
     this.dadosAtual = function(idEstufa, connection, callback) {
         connection.query(`
             SELECT 
@@ -98,4 +98,4 @@ module.exports = function() {
     return this;
 }
 
-// adicionar no banco de dados: CREATE INDEX idx_estufa_datahora ON dados(id_estufa, data_hora);
+// adicionar no banco de dados

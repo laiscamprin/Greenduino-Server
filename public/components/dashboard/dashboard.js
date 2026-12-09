@@ -10,19 +10,10 @@ document.addEventListener('componentsLoaded', function () {
     conteudo.hidden = false;
     carregamento.hidden = true;
 
-    // Dados reais, vindos da sessão/servidor (window.GREENDUINO, definido em
-    // src/views/dashboard/index.ejs) e da API:
-    // GET /api/especies, GET /api/estufas/usuario/:id,
-    // GET /dashboard/:id/atual, GET /dashboard/:id/dados,
-    // POST|PUT|DELETE /api/estufas.
     const GREENDUINO = window.GREENDUINO || { idUsuario: null, idEstufaInicial: null, dadosAtuaisIniciais: null };
 
     let especies = [];
     let plantas = [];
-
-    // Faixas de referência usadas enquanto a espécie não tiver uma faixa
-    // própria cadastrada (campos ainda null em "especies"). Não são limites
-    // agronômicos, só um ponto de partida visual.
     const PADRAO_UMIDADE_SOLO = { minimo: 40, maximo: 75 };
     const PADRAO_TEMPERATURA_AR = { minimo: 18, maximo: 30 };
     const PADRAO_UMIDADE_AR = { minimo: 50, maximo: 80 };
@@ -95,7 +86,7 @@ document.addEventListener('componentsLoaded', function () {
         const cena = document.querySelector('.scene');
         const imagem = cena.querySelector('img');
         if (!cena.clientWidth) return;
-        // As coordenadas acompanham os pontos do viewBox 720 × 440, incluindo as margens do object-fit.
+       
         const escala = Math.min(imagem.clientWidth / 720, imagem.clientHeight / 440);
         const margemX = imagem.offsetLeft + (imagem.clientWidth - 720 * escala) / 2;
         const margemY = imagem.offsetTop + (imagem.clientHeight - 440 * escala) / 2;
@@ -126,9 +117,7 @@ document.addEventListener('componentsLoaded', function () {
         });
     }
 
-    // Pequeno helper de fetch: já manda cookies de sessão, já lê o JSON de
-    // erro que os controllers devolvem ({ erro: '...' }) e já transforma
-    // uma resposta não-OK numa exceção com mensagem legível.
+
     async function api(url, opcoes) {
         const resposta = await fetch(url, Object.assign({ credentials: 'same-origin' }, opcoes));
         let corpo = null;
