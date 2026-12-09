@@ -9,10 +9,9 @@ async function enviarBoasVindas(email, nome) {
         return;
     }
     const transporter = nodemailer.createTransport({
-        host: 'smtp-relay.brevo.com',
-        port: 587,
-        secure: false,
-        requireTLS: true,
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
         auth: { user: SMTP_USER, pass: SMTP_PASS }
     });
     const template = path.join(__dirname, '../views/emails/boas-vindas.ejs');
