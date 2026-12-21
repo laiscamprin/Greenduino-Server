@@ -14,26 +14,15 @@ CREATE TABLE usuarios (
     nome_especie VARCHAR(255) NOT NULL,
     nome_cientifico VARCHAR(255) NOT NULL,
     temperatura_minima DECIMAL(10,2),
-    temperatura_ideal DECIMAL(10,2),
-    temperatura_maxima DECIMAL(10,2),
-    umidade_solo_minima DECIMAL(10,2),
-    umidade_solo_ideal DECIMAL(10,2),
-    umidade_solo_maxima DECIMAL(10,2),
-    umidade_ar_minima DECIMAL(10,2),
-    umidade_ar_ideal DECIMAL(10,2),
-    umidade_ar_maxima DECIMAL(10,2)
+    umidade_minima DECIMAL(10,2)
     );
-
+    
 CREATE TABLE estufas (
     id_estufa INT AUTO_INCREMENT PRIMARY KEY,
     nome_estufa VARCHAR(255) NOT NULL,
     id_usuario INT NOT NULL,
     id_especie INT NOT NULL,
-    modo_cultivo ENUM('VASO','HORTA') NOT NULL DEFAULT 'VASO',
-    tamanho_vaso ENUM('P','M','G') NOT NULL DEFAULT 'M',
-    area_m2 DECIMAL(6,2),
-    vazao_bomba_ml_s DECIMAL(10,2),
-    tempo_irrigacao DECIMAL(10,2),
+    tempo_irrigacao DECIMAL(5,2),
     token_estufa VARCHAR(255) UNIQUE,
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario),
     FOREIGN KEY (id_especie) REFERENCES especies(id_especie)
@@ -52,8 +41,94 @@ CREATE TABLE dados (
     FOREIGN KEY (id_estufa) REFERENCES estufas (id_estufa)
     );
 
-SELECT*FROM usuarios;
+SELECT*FROM dados;
 
+INSERT INTO usuarios (nome_usuario, email, telefone, senha) VALUES ('Lais','lais@lais.com', '11972424166', '1234');
+
+
+USE greenduino_db;
+
+ALTER TABLE especies
+    ADD COLUMN temperatura_ideal  DECIMAL(10,2) NULL AFTER temperatura_minima,
+    ADD COLUMN temperatura_maxima DECIMAL(10,2) NULL AFTER temperatura_ideal,
+    ADD COLUMN umidade_ideal      DECIMAL(10,2) NULL AFTER umidade_minima,
+    ADD COLUMN umidade_maxima     DECIMAL(10,2) NULL AFTER umidade_ideal;
+
+ALTER TABLE estufas
+    ADD COLUMN tamanho_vaso ENUM('P','M','G') NOT NULL DEFAULT 'M' AFTER id_especie,
+    ADD COLUMN vazao_bomba_ml_s DECIMAL(10,2) NULL AFTER tamanho_vaso,
+    MODIFY COLUMN tempo_irrigacao DECIMAL(10,2);
+show tables;
+
+
+INSERT INTO especies (
+    nome_especie,
+    nome_cientifico,
+    temperatura_minima,
+    temperatura_ideal,
+    temperatura_maxima,
+    umidade_minima,
+    umidade_ideal,
+    umidade_maxima
+) VALUES (
+    'Morango',
+    'Fragaria x ananassa',
+    10.00,
+    20.00,
+    30.00,
+    60.00,
+    70.00,
+    80.00
+);
+
+INSERT INTO estufas (
+    nome_estufa,
+    id_usuario,
+    id_especie,
+    tamanho_vaso,
+    vazao_bomba_ml_s,
+    tempo_irrigacao,
+    token_estufa
+) VALUES (
+    'Estufa Morango 01',
+    8,
+    1,
+    'M',
+    12.50,
+    15.00,
+    'G0001I2'
+);
+
+
+
+USE greenduino_db;
+
+ALTER TABLE especies
+    CHANGE COLUMN umidade_minima umidade_solo_minima DECIMAL(10,2),
+    CHANGE COLUMN umidade_ideal  umidade_solo_ideal  DECIMAL(10,2),
+    CHANGE COLUMN umidade_maxima umidade_solo_maxima DECIMAL(10,2),
+    ADD COLUMN umidade_ar_minima DECIMAL(10,2) NULL AFTER umidade_solo_maxima,
+    ADD COLUMN umidade_ar_ideal  DECIMAL(10,2) NULL AFTER umidade_ar_minima,
+    ADD COLUMN umidade_ar_maxima DECIMAL(10,2) NULL AFTER umidade_ar_ideal;
+
+
+ALTER TABLE estufas
+    ADD COLUMN modo_cultivo ENUM('VASO','HORTA') NOT NULL DEFAULT 'VASO' AFTER id_especie,
+    ADD COLUMN area_m2 DECIMAL(6,2) NULL AFTER tamanho_vaso;
+
+INSERT INTO dados (
+    id_estufa,
+    temperatura_ar,
+    umidade_ar,
+    umidade_solo,
+    bomba_acionada,
+    data_hora
+) VALUES
+    (1, 24.50, 65.20, 48.00, FALSE, '2026-11-26 08:00:00'),
+    (1, 26.80, 58.40, 31.50, TRUE,  '2026-11-26 08:10:00'),
+    (1, 25.10, 62.00, 54.75, FALSE, '2026-11-26 08:20:00');
+
+select*from usuarios;
 
 
 INSERT INTO especies
@@ -82,6 +157,7 @@ VALUES
 ('Rúcula',      'Eruca sativa',                 8.00, 18.00, 26.00, 60.00, 75.00, 85.00, 55.00, 70.00, 80.00),
 ('Tomate',      'Solanum lycopersicum',        12.00, 24.00, 32.00, 55.00, 70.00, 80.00, 50.00, 65.00, 80.00),
 ('Vagem',       'Phaseolus vulgaris',          15.00, 22.00, 30.00, 55.00, 70.00, 80.00, 50.00, 65.00, 80.00);
+
 
 INSERT INTO especies
 (nome_especie, nome_cientifico,
@@ -137,3 +213,31 @@ VALUES
 ('Pêssego',      'Prunus persica',               0.00, 18.00, 30.00, 50.00, 65.00, 80.00, 50.00, 65.00, 80.00),
 ('Tangerina',    'Citrus reticulata',           10.00, 23.00, 33.00, 50.00, 65.00, 80.00, 50.00, 65.00, 80.00),
 ('Uva',          'Vitis vinifera',               8.00, 22.00, 35.00, 40.00, 60.00, 75.00, 40.00, 60.00, 75.00);
+
+
+INSERT INTO especies
+(nome_especie, nome_cientifico,
+ temperatura_minima, temperatura_ideal, temperatura_maxima,
+ umidade_solo_minima, umidade_solo_ideal, umidade_solo_maxima,
+ umidade_ar_minima, umidade_ar_ideal, umidade_ar_maxima)
+VALUES
+('Antúrio',               'Anthurium andraeanum',       15.00, 24.00, 30.00, 55.00, 70.00, 80.00, 60.00, 75.00, 90.00),
+('Aspargo-samambaia',     'Asparagus densiflorus',      10.00, 21.00, 30.00, 45.00, 60.00, 75.00, 45.00, 60.00, 80.00),
+('Avenca',                'Adiantum raddianum',         13.00, 21.00, 27.00, 65.00, 80.00, 90.00, 60.00, 75.00, 90.00),
+('Babosa',                'Aloe vera',                  10.00, 24.00, 35.00, 20.00, 35.00, 50.00, 30.00, 45.00, 65.00),
+('Bambu-da-sorte',        'Dracaena sanderiana',        15.00, 24.00, 32.00, 55.00, 70.00, 85.00, 45.00, 60.00, 80.00),
+('Clorofito',             'Chlorophytum comosum',       10.00, 21.00, 30.00, 45.00, 60.00, 75.00, 40.00, 60.00, 75.00),
+('Comigo-ninguém-pode',   'Dieffenbachia seguine',      15.00, 24.00, 32.00, 50.00, 65.00, 80.00, 55.00, 70.00, 85.00),
+('Costela-de-adão',       'Monstera deliciosa',         15.00, 24.00, 32.00, 50.00, 65.00, 80.00, 55.00, 70.00, 85.00),
+('Espada-de-são-jorge',   'Dracaena trifasciata',       10.00, 24.00, 35.00, 20.00, 35.00, 55.00, 30.00, 50.00, 70.00),
+('Ficus-lira',            'Ficus lyrata',               15.00, 24.00, 30.00, 45.00, 60.00, 75.00, 45.00, 60.00, 80.00),
+('Jiboia',                'Epipremnum aureum',          12.00, 23.00, 32.00, 45.00, 60.00, 75.00, 45.00, 65.00, 85.00),
+('Lírio-da-paz',          'Spathiphyllum wallisii',     13.00, 22.00, 30.00, 55.00, 70.00, 85.00, 55.00, 70.00, 90.00),
+('Maranta',               'Maranta leuconeura',         15.00, 23.00, 30.00, 55.00, 70.00, 85.00, 60.00, 75.00, 90.00),
+('Orelha-de-elefante',    'Alocasia macrorrhizos',      15.00, 25.00, 33.00, 60.00, 75.00, 90.00, 60.00, 75.00, 90.00),
+('Pacová',                'Philodendron martianum',     15.00, 24.00, 32.00, 50.00, 65.00, 80.00, 55.00, 70.00, 85.00),
+('Palmeira-areca',        'Dypsis lutescens',           12.00, 24.00, 34.00, 45.00, 60.00, 75.00, 45.00, 60.00, 80.00),
+('Peperômia',             'Peperomia obtusifolia',      13.00, 22.00, 30.00, 40.00, 55.00, 70.00, 50.00, 65.00, 80.00),
+('Samambaia',             'Nephrolepis exaltata',       10.00, 21.00, 29.00, 60.00, 75.00, 85.00, 60.00, 75.00, 90.00),
+('Trapoeraba-roxa',       'Tradescantia pallida',       10.00, 22.00, 32.00, 40.00, 55.00, 70.00, 40.00, 60.00, 80.00),
+('Zamioculca',            'Zamioculcas zamiifolia',     12.00, 23.00, 32.00, 20.00, 35.00, 55.00, 30.00, 50.00, 70.00);
